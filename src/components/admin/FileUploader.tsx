@@ -28,6 +28,8 @@ export function FileUploader({
   const [error, setError] = React.useState<string | null>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
+  const isPdf = accept.includes("pdf");
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -35,7 +37,7 @@ export function FileUploader({
     setError(null);
 
     if (!isSupabaseConfigured()) {
-      setError("Supabase Storage is not configured in .env.local.");
+      setError("Storage is not connected yet.");
       return;
     }
 
@@ -69,19 +71,11 @@ export function FileUploader({
 
   return (
     <div className="space-y-1.5">
-      <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+      <label className="block text-xs font-semibold text-[#0D1526]">
         {label}
       </label>
 
       <div className="flex flex-col gap-2 sm:flex-row">
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={`Paste public URL or upload to "${bucket}" bucket…`}
-          className="h-10 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:border-navy-900 focus:outline-none"
-        />
-
         <input
           ref={inputRef}
           type="file"
@@ -90,27 +84,39 @@ export function FileUploader({
           className="hidden"
         />
 
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            disabled={uploading}
-            onClick={() => inputRef.current?.click()}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3.5 text-xs font-semibold text-navy-900 transition hover:bg-slate-100 disabled:opacity-50 cursor-pointer"
-          >
-            {uploading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <FileUp className="h-4 w-4 text-crimson-600" />
-            )}
-            {uploading ? "Uploading…" : "Upload"}
-          </button>
+        <button
+          type="button"
+          disabled={uploading}
+          onClick={() => inputRef.current?.click()}
+          className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#0D1526] px-4 text-xs font-semibold text-white transition active:scale-[0.98] hover:bg-[#1a2845] disabled:opacity-50 sm:w-auto cursor-pointer"
+        >
+          {uploading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <FileUp className="h-4 w-4 text-[#38BDF8]" />
+          )}
+          {uploading
+            ? "Uploading..."
+            : isPdf
+            ? "Choose PDF from Device"
+            : "Choose Photo from Device"}
+        </button>
+
+        <div className="flex flex-1 items-center gap-2">
+          <input
+            type="text"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="Or paste a link (optional)"
+            className="h-11 min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white px-3.5 text-base text-[#0D1526] placeholder:text-slate-400 focus:border-[#3B82F6] focus:outline-none sm:text-sm"
+          />
 
           {value && (
             <button
               type="button"
               onClick={() => onChange("")}
-              aria-label={`Clear ${label}`}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-red-50 hover:text-red-600 cursor-pointer"
+              aria-label={`Remove ${label}`}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500 transition active:scale-95 hover:bg-red-50 hover:text-red-600 cursor-pointer"
             >
               <Trash2 className="h-4 w-4" />
             </button>
@@ -119,22 +125,22 @@ export function FileUploader({
       </div>
 
       {value && !error && (
-        <p className="inline-flex items-center gap-1 text-xs text-emerald-700">
-          <CheckCircle2 className="h-3.5 w-3.5" />
-          File linked:{" "}
+        <p className="inline-flex items-center gap-1.5 text-xs text-emerald-700">
+          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+          <span>File attached.</span>
           <a
             href={value}
             target="_blank"
             rel="noopener noreferrer"
-            className="underline"
+            className="font-semibold underline"
           >
-            Preview
+            Open file
           </a>
         </p>
       )}
 
       {helperText && !error && (
-        <p className="text-xs text-slate-500">{helperText}</p>
+        <p className="text-xs leading-relaxed text-slate-500">{helperText}</p>
       )}
 
       {error && <p className="text-xs font-medium text-red-600">{error}</p>}

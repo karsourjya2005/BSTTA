@@ -19,7 +19,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
         <div className="flex flex-col items-start justify-between gap-5 md:flex-row md:items-center">
           <a href="#top" className="flex items-center gap-2.5 sm:gap-3">
             <img
-              src="/images/bstta-logo.png"
+              src={settings.logo_url || "/images/bstta-logo.png"}
               alt={`${settings.association_name} Logo`}
               className="h-9 w-9 shrink-0 rounded-full object-contain sm:h-10 sm:w-10"
             />

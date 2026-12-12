@@ -6,6 +6,7 @@ import type {
   AdminProfile,
   GalleryPhoto,
   Notice,
+  OfficeBearer,
   SiteSettings,
   Tournament,
   TournamentResult,
@@ -46,6 +47,8 @@ export async function createClient(): Promise<SupabaseClient | null> {
   );
 }
 
+const ALLOWED_ADMIN_ROLES = new Set(["super_admin", "admin", "editor"]);
+
 /**
  * Verifies the current request belongs to an authenticated, active BSTTA admin.
  */
@@ -61,16 +64,51 @@ export async function getAuthenticatedAdmin(): Promise<{
     error: userError,
   } = await supabase.auth.getUser();
 
-  if (userError || !user) return null;
+  if (userError || !user) {
+    if (userError) {
+      console.error("[getAuthenticatedAdmin] auth.getUser failed:", {
+        code: userError.code,
+        message: userError.message,
+      });
+    }
+    return null;
+  }
 
   const { data: profile, error: profileError } = await supabase
     .from("admin_profiles")
     .select("*")
     .eq("id", user.id)
-    .eq("is_active", true)
-    .single();
+    .maybeSingle();
 
-  if (profileError || !profile) return null;
+  if (profileError) {
+    console.error("[getAuthenticatedAdmin] admin_profiles query failed:", {
+      userId: user.id,
+      email: user.email,
+      code: profileError.code,
+      message: profileError.message,
+      details: profileError.details,
+      hint: profileError.hint,
+    });
+    return null;
+  }
+
+  if (!profile) {
+    console.error("[getAuthenticatedAdmin] No admin_profiles row found:", {
+      userId: user.id,
+      email: user.email,
+    });
+    return null;
+  }
+
+  const role = String(profile.role ?? "").trim().toLowerCase();
+  if (!profile.is_active || !ALLOWED_ADMIN_ROLES.has(role)) {
+    console.error("[getAuthenticatedAdmin] Inactive or disallowed role:", {
+      userId: user.id,
+      role: profile.role,
+      is_active: profile.is_active,
+    });
+    return null;
+  }
 
   return { supabase, admin: profile as AdminProfile };
 }
@@ -83,20 +121,55 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   id: 1,
   association_name: "Bengal State Table Tennis Association",
   short_name: "BSTTA",
+  logo_url: "/images/bstta-logo.png",
   affiliation_text:
     "Affiliated to Table Tennis Federation of India (TTFI) & Bengal Olympic Association",
-  hero_badge: "Official State Governing Body · Est. 2020",
+  hero_badge: "Est. 2020 · Affiliated to TTFI & BOA",
   hero_title: "Advancing Table Tennis Across West Bengal",
   hero_subtitle:
     "Official state portal for sanctioned championships, verified results, Secretariat circulars, and table tennis governance across Bengal.",
-  hero_banner_url: "/images/default-banner.jpg",
+  hero_banner_url: "/images/hero-action.jpg",
+  hero_slides: [
+    {
+      src: "/images/hero-action.jpg",
+      title: "West Bengal State Championship Rally",
+      tag: "State Championships",
+    },
+    {
+      src: "/images/tourn-card-1.jpg",
+      title: "Precision Serve & Match Play",
+      tag: "State Ranking Circuit",
+    },
+    {
+      src: "/images/tourn-card-2.jpg",
+      title: "Official ITTF Match Standards",
+      tag: "Sanctioned Equipment",
+    },
+    {
+      src: "/images/bento-player.jpg",
+      title: "Youth & Senior Coaching Pathways",
+      tag: "Bengal Talent",
+    },
+  ],
+  instagram_url: null,
+  facebook_url: null,
+  youtube_url: null,
   ticker_enabled: true,
   ticker_text:
     "West Bengal State & Inter-District Table Tennis Championship returns to Khudiram Anushilan Kendra, Kolkata. Annual player registration open through affiliated district associations.",
   ticker_link: "#tournaments",
-  about_heading: "About BSTTA",
+  about_heading: "Official State Governing Body",
   about_content:
     "The Bengal State Table Tennis Association (BSTTA) is the recognised state body responsible for the promotion, development and governance of table tennis throughout Bengal. Founded in 2020, the Association brings together district associations, clubs, academies, coaches, officials and players under one transparent and accountable framework.\n\nTo make table tennis accessible to every district of Bengal, to identify and nurture talent from the grassroots, and to provide a fair, well-organised and professionally managed competitive structure that enables Bengal players to excel at national and international level.",
+  mission_pillars: [
+    "District Access",
+    "Grassroots Talent",
+    "Fair Competition",
+  ],
+  affiliations: [
+    { short_name: "TTFI", subtitle: "National Affiliate" },
+    { short_name: "BOA", subtitle: "State Olympic Body" },
+  ],
   heritage_year: 2020,
   stat_districts_count: 20,
   stat_districts_label: "Affiliated Districts",
@@ -113,6 +186,45 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   office_hours: "Mon to Sat, 11:00 AM to 6:00 PM IST",
   updated_at: "2026-12-10T00:00:00.000Z",
 };
+
+export const FALLBACK_OFFICE_BEARERS: OfficeBearer[] = [
+  {
+    id: "ob-1",
+    role_title: "President",
+    full_name: "Sri Swapan Banerjee",
+    display_order: 1,
+    is_active: true,
+    created_at: "2026-01-01T00:00:00.000Z",
+    updated_at: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "ob-2",
+    role_title: "Hony. Secretary",
+    full_name: "Smt. Sharmi Sengupta",
+    display_order: 2,
+    is_active: true,
+    created_at: "2026-01-01T00:00:00.000Z",
+    updated_at: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "ob-3",
+    role_title: "Hony. Jt. Gen. Secy",
+    full_name: "Smt. Mantu Ghosh",
+    display_order: 3,
+    is_active: true,
+    created_at: "2026-01-01T00:00:00.000Z",
+    updated_at: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "ob-4",
+    role_title: "Hony. Jt. Secy (Ch. II)",
+    full_name: "Sri Rajat Das",
+    display_order: 4,
+    is_active: true,
+    created_at: "2026-01-01T00:00:00.000Z",
+    updated_at: "2026-01-01T00:00:00.000Z",
+  },
+];
 
 const FALLBACK_NOTICES: Notice[] = [
   {
@@ -491,7 +603,39 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     .maybeSingle();
 
   if (error || !data) return DEFAULT_SITE_SETTINGS;
-  return { ...DEFAULT_SITE_SETTINGS, ...(data as Partial<SiteSettings>) };
+  const row = data as Partial<SiteSettings>;
+  return {
+    ...DEFAULT_SITE_SETTINGS,
+    ...row,
+    logo_url: row.logo_url || DEFAULT_SITE_SETTINGS.logo_url,
+    hero_slides:
+      Array.isArray(row.hero_slides) && row.hero_slides.length > 0
+        ? row.hero_slides
+        : DEFAULT_SITE_SETTINGS.hero_slides,
+    mission_pillars:
+      Array.isArray(row.mission_pillars) && row.mission_pillars.length > 0
+        ? row.mission_pillars
+        : DEFAULT_SITE_SETTINGS.mission_pillars,
+    affiliations:
+      Array.isArray(row.affiliations) && row.affiliations.length > 0
+        ? row.affiliations
+        : DEFAULT_SITE_SETTINGS.affiliations,
+  };
+}
+
+export async function getOfficeBearers(): Promise<OfficeBearer[]> {
+  const supabase = await createClient();
+  if (!supabase) return FALLBACK_OFFICE_BEARERS;
+
+  const { data, error } = await supabase
+    .from("office_bearers")
+    .select("*")
+    .eq("is_active", true)
+    .order("display_order", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (error || !data || data.length === 0) return FALLBACK_OFFICE_BEARERS;
+  return data as OfficeBearer[];
 }
 
 export async function getPublishedNotices(): Promise<Notice[]> {

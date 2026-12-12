@@ -3,21 +3,28 @@
 -- Run after supabase/schema.sql in Supabase SQL Editor
 -- ============================================================================
 
--- 1. Site Settings & About Us Stats (Singleton Row)
+-- 1. Site Settings & About Us (Singleton Row)
 insert into public.site_settings (
   id,
   association_name,
   short_name,
+  logo_url,
   affiliation_text,
   hero_badge,
   hero_title,
   hero_subtitle,
   hero_banner_url,
+  hero_slides,
+  instagram_url,
+  facebook_url,
+  youtube_url,
   ticker_enabled,
   ticker_text,
   ticker_link,
   about_heading,
   about_content,
+  mission_pillars,
+  affiliations,
   heritage_year,
   stat_districts_count,
   stat_districts_label,
@@ -35,16 +42,28 @@ insert into public.site_settings (
   1,
   'Bengal State Table Tennis Association',
   'BSTTA',
+  '/images/bstta-logo.png',
   'Affiliated to Table Tennis Federation of India (TTFI) & Bengal Olympic Association',
-  'Official State Governing Body · Est. 2020',
+  'Est. 2020 · Affiliated to TTFI & BOA',
   'Advancing Table Tennis Across West Bengal',
-  'Official state portal for sanctioned championships, tournament results, Secretariat circulars, and district table tennis across Bengal.',
-  '/images/default-banner.jpg',
+  'Official state portal for sanctioned championships, verified results, Secretariat circulars, and table tennis governance across Bengal.',
+  '/images/hero-action.jpg',
+  '[
+    {"src":"/images/hero-action.jpg","title":"West Bengal State Championship Rally","tag":"State Championships"},
+    {"src":"/images/tourn-card-1.jpg","title":"Precision Serve & Match Play","tag":"State Ranking Circuit"},
+    {"src":"/images/tourn-card-2.jpg","title":"Official ITTF Match Standards","tag":"Sanctioned Equipment"},
+    {"src":"/images/bento-player.jpg","title":"Youth & Senior Coaching Pathways","tag":"Bengal Talent"}
+  ]'::jsonb,
+  null,
+  null,
+  null,
   true,
   'Entries now open for the 87th West Bengal State & Inter-District Table Tennis Championships 2026 at Khudiram Anushilan Kendra. Entry deadline: 28 Dec 2026.',
   '#tournaments',
-  'About BSTTA',
+  'Official State Governing Body',
   E'The Bengal State Table Tennis Association (BSTTA) is the recognised state body responsible for the promotion, development and governance of table tennis throughout Bengal. Founded in 2020, the Association brings together district associations, clubs, academies, coaches, officials and players under one transparent and accountable framework.\n\nTo make table tennis accessible to every district of Bengal, to identify and nurture talent from the grassroots, and to provide a fair, well-organised and professionally managed competitive structure that enables Bengal players to excel at national and international level.',
+  array['District Access', 'Grassroots Talent', 'Fair Competition'],
+  '[{"short_name":"TTFI","subtitle":"National Affiliate"},{"short_name":"BOA","subtitle":"State Olympic Body"}]'::jsonb,
   2020,
   18,
   'Affiliated Districts',
@@ -59,6 +78,18 @@ insert into public.site_settings (
   '+91 33 2248 4192',
   'Monday to Saturday, 11:00 AM to 6:00 PM IST'
 ) on conflict (id) do nothing;
+
+-- 1b. Key Office Bearers (Displayed in About BSTTA Registry Card)
+insert into public.office_bearers (role_title, full_name, display_order, is_active)
+select v.role_title, v.full_name, v.display_order, true
+from (
+  values
+    ('President', 'Sri Swapan Banerjee', 1),
+    ('Hony. Secretary', 'Smt. Sharmi Sengupta', 2),
+    ('Hony. Jt. Gen. Secy', 'Smt. Mantu Ghosh', 3),
+    ('Hony. Jt. Secy (Ch. II)', 'Sri Rajat Das', 4)
+) as v(role_title, full_name, display_order)
+where not exists (select 1 from public.office_bearers);
 
 -- 2. Latest Notices & Circulars
 insert into public.notices (

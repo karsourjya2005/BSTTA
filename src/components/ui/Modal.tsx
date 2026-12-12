@@ -14,9 +14,9 @@ export interface ModalProps {
 }
 
 const sizeClasses = {
-  md: "max-w-lg",
-  lg: "max-w-2xl",
-  xl: "max-w-4xl",
+  md: "sm:max-w-lg",
+  lg: "sm:max-w-2xl",
+  xl: "sm:max-w-4xl",
 };
 
 export function Modal({
@@ -45,7 +45,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#0D1526]/60 p-0 backdrop-blur-xs sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
@@ -53,33 +53,43 @@ export function Modal({
     >
       <div
         className={cn(
-          "relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl",
+          "relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] border border-slate-200/90 bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-3xl",
           sizeClasses[size]
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4">
-          <div>
+        {/* Mobile Sheet Handle */}
+        <div className="flex justify-center pt-2.5 sm:hidden">
+          <span className="h-1.5 w-11 rounded-full bg-slate-200" />
+        </div>
+
+        <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-6 sm:py-5">
+          <div className="min-w-0">
             <h2
               id="modal-title"
-              className="text-lg font-bold tracking-tight text-navy-900"
+              className="text-base font-semibold tracking-tight text-[#0D1526] sm:text-lg"
             >
               {title}
             </h2>
             {description && (
-              <p className="mt-0.5 text-xs text-slate-500">{description}</p>
+              <p className="mt-0.5 text-xs leading-snug text-slate-500">
+                {description}
+              </p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5F7FA] text-slate-500 transition hover:bg-slate-200/70 hover:text-[#0D1526] active:scale-95 cursor-pointer"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
         </div>
-        <div className="overflow-y-auto px-6 py-5">{children}</div>
+
+        <div className="overflow-y-auto overscroll-contain px-4 py-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-5">
+          {children}
+        </div>
       </div>
     </div>
   );

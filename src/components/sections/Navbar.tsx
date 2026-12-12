@@ -48,7 +48,7 @@ export function Navbar({ settings }: { settings: SiteSettings }) {
           className="flex min-w-0 items-center gap-2.5 justify-self-start sm:gap-3"
         >
           <img
-            src="/images/bstta-logo.png"
+            src={settings.logo_url || "/images/bstta-logo.png"}
             alt={`${settings.association_name} Logo`}
             className="h-9 w-9 shrink-0 rounded-full object-contain sm:h-12 sm:w-12"
           />

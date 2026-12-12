@@ -8,6 +8,7 @@ import { NoticesSection } from "@/components/sections/NoticesSection";
 import { ResultsSection } from "@/components/sections/ResultsSection";
 import { TournamentsSection } from "@/components/sections/TournamentsSection";
 import {
+  getOfficeBearers,
   getPublicTournaments,
   getPublishedGalleryPhotos,
   getPublishedNotices,
@@ -18,9 +19,10 @@ import {
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const [settings, notices, tournaments, results, galleryPhotos] =
+  const [settings, officeBearers, notices, tournaments, results, galleryPhotos] =
     await Promise.all([
       getSiteSettings(),
+      getOfficeBearers(),
       getPublishedNotices(),
       getPublicTournaments(),
       getPublishedResults(),
@@ -33,7 +35,7 @@ export default async function HomePage() {
 
       <main className="flex-1">
         <HeroSection settings={settings} photos={galleryPhotos} />
-        <AboutSection settings={settings} />
+        <AboutSection settings={settings} officeBearers={officeBearers} />
         <NoticesSection notices={notices} />
         <TournamentsSection tournaments={tournaments} />
         <ResultsSection results={results} tournaments={tournaments} />

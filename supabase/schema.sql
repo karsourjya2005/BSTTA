@@ -48,6 +48,23 @@ as $$
     from public.admin_profiles
     where id = auth.uid()
       and is_active = true
+      and role in ('super_admin', 'admin', 'editor')
+  );
+$$;
+
+create or replace function public.is_bstta_super_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.admin_profiles
+    where id = auth.uid()
+      and role = 'super_admin'
+      and is_active = true
   );
 $$;
 
@@ -58,16 +75,23 @@ create table if not exists public.site_settings (
   id integer primary key default 1 check (id = 1),
   association_name text not null default 'Bengal State Table Tennis Association',
   short_name text not null default 'BSTTA',
+  logo_url text default '/images/bstta-logo.png',
   affiliation_text text not null default 'Affiliated to Table Tennis Federation of India (TTFI) & Bengal Olympic Association',
-  hero_badge text not null default 'Official State Governing Body · Est. 2020',
-  hero_title text not null default 'Advancing Table Tennis Excellence Across West Bengal',
-  hero_subtitle text not null default 'Official portal for Bengal state circulars, upcoming championships, tournament results, media archive, and Secretariat communication.',
+  hero_badge text not null default 'Est. 2020 · Affiliated to TTFI & BOA',
+  hero_title text not null default 'Advancing Table Tennis Across West Bengal',
+  hero_subtitle text not null default 'Official state portal for sanctioned championships, verified results, Secretariat circulars, and table tennis governance across Bengal.',
   hero_banner_url text default '/images/default-banner.jpg',
+  hero_slides jsonb not null default '[]'::jsonb,
+  instagram_url text,
+  facebook_url text,
+  youtube_url text,
   ticker_enabled boolean not null default true,
-  ticker_text text not null default 'Entries now open for the 87th West Bengal State & Inter-District Table Tennis Championships 2026 — Last date: 28 Dec 2026.',
+  ticker_text text not null default 'Entries now open for the 87th West Bengal State & Inter-District Table Tennis Championships 2026 - Last date: 28 Dec 2026.',
   ticker_link text default '#tournaments',
-  about_heading text not null default 'Governing Table Tennis Across West Bengal',
-  about_content text not null default 'Established in 2020 in Kolkata, the Bengal State Table Tennis Association (BSTTA) is the apex governing body for table tennis in West Bengal.',
+  about_heading text not null default 'Official State Governing Body',
+  about_content text not null default E'The Bengal State Table Tennis Association (BSTTA) is the recognised state body responsible for the promotion, development and governance of table tennis throughout Bengal. Founded in 2020, the Association brings together district associations, clubs, academies, coaches, officials and players under one transparent and accountable framework.\n\nTo make table tennis accessible to every district of Bengal, to identify and nurture talent from the grassroots, and to provide a fair, well-organised and professionally managed competitive structure that enables Bengal players to excel at national and international level.',
+  mission_pillars text[] not null default array['District Access', 'Grassroots Talent', 'Fair Competition'],
+  affiliations jsonb not null default '[{"short_name":"TTFI","subtitle":"National Affiliate"},{"short_name":"BOA","subtitle":"State Olympic Body"}]'::jsonb,
   heritage_year integer not null default 2020,
   stat_districts_count integer not null default 18 check (stat_districts_count >= 0),
   stat_districts_label text not null default 'Affiliated Districts',
@@ -80,13 +104,33 @@ create table if not exists public.site_settings (
   secretariat_address text not null default '131/A, Kankulia Road, Ballygunge, Kolkata 700029, West Bengal, India',
   contact_email text not null default 'bstta.2020@gmail.com',
   contact_phone text not null default '+91 33 2248 4192',
-  office_hours text not null default 'Monday to Saturday, 11:00 AM – 6:00 PM IST (Closed Sundays & Public Holidays)',
+  office_hours text not null default 'Monday to Saturday, 11:00 AM to 6:00 PM IST',
   updated_at timestamptz not null default now()
 );
 
 drop trigger if exists trg_site_settings_updated_at on public.site_settings;
 create trigger trg_site_settings_updated_at
   before update on public.site_settings
+  for each row execute function public.set_updated_at();
+
+-- ----------------------------------------------------------------------------
+-- 2b. Office Bearers (Displayed in About BSTTA Registry Card)
+-- ----------------------------------------------------------------------------
+create table if not exists public.office_bearers (
+  id uuid primary key default gen_random_uuid(),
+  role_title text not null,
+  full_name text not null,
+  display_order integer not null default 10,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_office_bearers_order on public.office_bearers (display_order asc, created_at asc);
+
+drop trigger if exists trg_office_bearers_updated_at on public.office_bearers;
+create trigger trg_office_bearers_updated_at
+  before update on public.office_bearers
   for each row execute function public.set_updated_at();
 
 -- ----------------------------------------------------------------------------
@@ -242,6 +286,7 @@ create trigger trg_inquiries_updated_at
 -- ============================================================================
 alter table public.admin_profiles enable row level security;
 alter table public.site_settings enable row level security;
+alter table public.office_bearers enable row level security;
 alter table public.notices enable row level security;
 alter table public.tournaments enable row level security;
 alter table public.results enable row level security;
@@ -257,12 +302,8 @@ create policy "Admins can read admin profiles"
 drop policy if exists "Super admins can manage admin profiles" on public.admin_profiles;
 create policy "Super admins can manage admin profiles"
   on public.admin_profiles for all
-  using (
-    exists (
-      select 1 from public.admin_profiles
-      where id = auth.uid() and role = 'super_admin' and is_active = true
-    )
-  );
+  using (public.is_bstta_super_admin())
+  with check (public.is_bstta_super_admin());
 
 -- site_settings
 drop policy if exists "Public can read site settings" on public.site_settings;
@@ -272,6 +313,18 @@ create policy "Public can read site settings"
 drop policy if exists "Admins can update site settings" on public.site_settings;
 create policy "Admins can update site settings"
   on public.site_settings for all
+  using (public.is_bstta_admin())
+  with check (public.is_bstta_admin());
+
+-- office_bearers
+drop policy if exists "Public can read active office bearers" on public.office_bearers;
+create policy "Public can read active office bearers"
+  on public.office_bearers for select
+  using (is_active = true or public.is_bstta_admin());
+
+drop policy if exists "Admins can manage office bearers" on public.office_bearers;
+create policy "Admins can manage office bearers"
+  on public.office_bearers for all
   using (public.is_bstta_admin())
   with check (public.is_bstta_admin());
 

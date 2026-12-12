@@ -97,43 +97,48 @@ export default function AdminGalleryPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col justify-between gap-3.5 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-editorial text-3xl font-bold text-navy-900">
-            Gallery Photos
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold text-slate-600">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]" />
+            Section 6 · Gallery
+          </span>
+          <h1 className="mt-2.5 text-xl font-semibold tracking-tight text-[#0D1526] sm:text-3xl sm:font-medium">
+            Photo Gallery
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Upload, tag, and order event photography for Section 5 (Gallery).
+          <p className="mt-1 text-[13px] leading-relaxed text-slate-500 sm:text-sm">
+            Upload and organize event photographs shown in the Gallery section.
           </p>
         </div>
         <Button
-          variant="crimson"
+          variant="primary"
           onClick={() => {
             setForm(createEmptyPhoto());
             setModalOpen(true);
           }}
+          className="w-full sm:w-auto"
         >
-          <Plus className="h-4 w-4" />
-          Upload Photo
+          <Plus className="h-4 w-4 text-[#38BDF8]" />
+          Add Photo
         </Button>
       </div>
 
       {loading ? (
         <div className="py-12 text-center text-sm text-slate-500">
-          Loading gallery photos…
+          Loading gallery photos...
         </div>
       ) : photos.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-sm text-slate-500">
-          No gallery photos yet. Click &ldquo;Upload Photo&rdquo; to add your
+        <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-sm text-slate-500">
+          No gallery photos yet. Tap &ldquo;Add Photo&rdquo; to upload your
           first championship image.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {photos.map((photo) => (
             <div
               key={photo.id}
-              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs"
+              className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-2xs"
             >
               <div className="relative aspect-[16/10] bg-slate-100">
                 <img
@@ -142,48 +147,46 @@ export default function AdminGalleryPage() {
                   className="h-full w-full object-cover"
                 />
                 <div className="absolute left-3 top-3 flex items-center gap-1.5">
-                  <Badge tone="navy" className="bg-navy-950/80 text-white ring-0">
+                  <Badge tone="navy" className="bg-[#0D1526]/80 text-white ring-0">
                     {photo.album_tag}
                   </Badge>
                   {!photo.is_published && <Badge tone="amber">Draft</Badge>}
                 </div>
               </div>
               <div className="p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h3 className="truncate text-sm font-bold text-navy-900">
-                      {photo.title}
-                    </h3>
-                    <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
-                      {formatIndianDate(photo.event_date)}
-                      {photo.location ? ` · ${photo.location}` : ""} · Order #
-                      {photo.display_order}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(photo)}
-                      aria-label="Edit photo"
-                      className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-navy-900 cursor-pointer"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(photo)}
-                      aria-label="Delete photo"
-                      className="rounded-lg p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600 cursor-pointer"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
+                <h3 className="line-clamp-1 text-sm font-semibold text-[#0D1526]">
+                  {photo.title}
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
+                  {formatIndianDate(photo.event_date)}
+                  {photo.location ? ` · ${photo.location}` : ""} · #
+                  {photo.display_order}
+                </p>
                 {photo.caption && (
-                  <p className="mt-2 line-clamp-2 text-xs text-slate-600">
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
                     {photo.caption}
                   </p>
                 )}
+
+                <div className="mt-3.5 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(photo)}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-[#0D1526] transition active:scale-95 hover:border-[#0D1526] hover:bg-[#F5F7FA] cursor-pointer"
+                  >
+                    <Pencil className="h-3.5 w-3.5 text-[#3B82F6]" />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(photo)}
+                    aria-label="Delete photo"
+                    className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-red-200/80 bg-red-50/70 px-3 text-xs font-semibold text-red-600 transition active:scale-95 hover:bg-red-100 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Delete
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -206,9 +209,9 @@ export default function AdminGalleryPage() {
             onChange={(url) => setForm((f) => ({ ...f, image_url: url }))}
           />
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
                 Photo Title *
               </label>
               <input
@@ -217,12 +220,12 @@ export default function AdminGalleryPage() {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, title: e.target.value }))
                 }
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
                 Album / Event Tag *
               </label>
               <input
@@ -232,12 +235,12 @@ export default function AdminGalleryPage() {
                   setForm((f) => ({ ...f, album_tag: e.target.value }))
                 }
                 placeholder="e.g. State Championships"
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
                 Event Date *
               </label>
               <input
@@ -247,12 +250,12 @@ export default function AdminGalleryPage() {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, event_date: e.target.value }))
                 }
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm tabular-nums"
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base tabular-nums text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
                 Location
               </label>
               <input
@@ -260,12 +263,12 @@ export default function AdminGalleryPage() {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, location: e.target.value }))
                 }
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
                 Photographer / Credit
               </label>
               <input
@@ -273,12 +276,12 @@ export default function AdminGalleryPage() {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, photographer: e.target.value }))
                 }
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
                 Display Order
               </label>
               <input
@@ -291,13 +294,13 @@ export default function AdminGalleryPage() {
                     display_order: Number(e.target.value),
                   }))
                 }
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm tabular-nums"
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base tabular-nums text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+            <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
               Caption
             </label>
             <textarea
@@ -306,11 +309,11 @@ export default function AdminGalleryPage() {
               onChange={(e) =>
                 setForm((f) => ({ ...f, caption: e.target.value }))
               }
-              className="w-full rounded-lg border border-slate-300 p-3 text-sm"
+              className="w-full rounded-2xl border border-slate-200 bg-white p-3.5 text-base text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
             />
           </div>
 
-          <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+          <label className="flex items-center gap-2.5 rounded-2xl bg-[#F5F7FA] p-3.5 text-sm font-medium text-[#0D1526] cursor-pointer">
             <input
               type="checkbox"
               checked={form.is_published}
@@ -322,11 +325,20 @@ export default function AdminGalleryPage() {
             Visible publicly in Gallery section
           </label>
 
-          <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-            <Button variant="outline" onClick={() => setModalOpen(false)}>
+          <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
+            <Button
+              variant="outline"
+              onClick={() => setModalOpen(false)}
+              className="w-full sm:w-auto"
+            >
               Cancel
             </Button>
-            <Button type="submit" variant="crimson" loading={saving}>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={saving}
+              className="w-full sm:w-auto"
+            >
               Save Photo
             </Button>
           </div>

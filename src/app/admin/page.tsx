@@ -1,16 +1,18 @@
 import Link from "next/link";
 import {
-  ArrowRight,
+  ArrowUpRight,
   Award,
   FileText,
   Images,
   Inbox,
+  LayoutTemplate,
   Trophy,
+  Users,
 } from "lucide-react";
-import { SiteSettingsForm } from "@/components/admin/SiteSettingsForm";
 import { Badge } from "@/components/ui/Badge";
 import {
   getAuthenticatedAdmin,
+  getOfficeBearers,
   getSiteSettings,
 } from "@/lib/supabase/server";
 import { formatIndianDate } from "@/lib/utils";
@@ -24,6 +26,7 @@ export default async function AdminDashboardPage() {
 
   const [
     settings,
+    officeBearers,
     noticesRes,
     tournamentsRes,
     resultsRes,
@@ -32,6 +35,7 @@ export default async function AdminDashboardPage() {
     recentInquiriesRes,
   ] = await Promise.all([
     getSiteSettings(),
+    getOfficeBearers(),
     supabase.from("notices").select("id", { count: "exact", head: true }),
     supabase.from("tournaments").select("id", { count: "exact", head: true }),
     supabase.from("results").select("id", { count: "exact", head: true }),
@@ -50,35 +54,63 @@ export default async function AdminDashboardPage() {
   ]);
 
   const recentInquiries = (recentInquiriesRes.data ?? []) as Inquiry[];
+  const firstName = admin.full_name.split(" ")[0] || admin.full_name;
+  const heroSlidesCount = settings.hero_slides?.length ?? 0;
 
-  const cards = [
+  const websiteSections = [
     {
+      step: "Section 1",
+      label: "Hero & Logo",
+      description: "Edit logo, top headline, sliding hero photos & social links",
+      meta: `${heroSlidesCount} slider photo${heroSlidesCount === 1 ? "" : "s"}`,
+      href: "/admin/hero",
+      icon: LayoutTemplate,
+    },
+    {
+      step: "Section 2",
+      label: "About & Officers",
+      description: "Update Who We Are, Mission, Affiliations & Office Bearers",
+      meta: `${officeBearers.length} office bearer${officeBearers.length === 1 ? "" : "s"}`,
+      href: "/admin/about",
+      icon: Users,
+    },
+    {
+      step: "Section 3",
       label: "Latest Notices",
-      value: noticesRes.count ?? 0,
+      description: "Publish official circulars, pin urgent updates & upload PDFs",
+      meta: `${noticesRes.count ?? 0} notice${(noticesRes.count ?? 0) === 1 ? "" : "s"}`,
       href: "/admin/notices",
       icon: FileText,
     },
     {
+      step: "Section 4",
       label: "Tournaments",
-      value: tournamentsRes.count ?? 0,
+      description: "Add upcoming championships, posters, dates & prospectus PDFs",
+      meta: `${tournamentsRes.count ?? 0} tournament${(tournamentsRes.count ?? 0) === 1 ? "" : "s"}`,
       href: "/admin/tournaments",
       icon: Trophy,
     },
     {
-      label: "Results & PDFs",
-      value: resultsRes.count ?? 0,
+      step: "Section 5",
+      label: "Results",
+      description: "Enter Winners & Runner-Up by category and attach Result PDFs",
+      meta: `${resultsRes.count ?? 0} result sheet${(resultsRes.count ?? 0) === 1 ? "" : "s"}`,
       href: "/admin/results",
       icon: Award,
     },
     {
-      label: "Gallery Photos",
-      value: galleryRes.count ?? 0,
+      step: "Section 6",
+      label: "Photo Gallery",
+      description: "Upload, organize, reorder & caption event photographs",
+      meta: `${galleryRes.count ?? 0} photo${(galleryRes.count ?? 0) === 1 ? "" : "s"}`,
       href: "/admin/gallery",
       icon: Images,
     },
     {
-      label: "Unread Inquiries",
-      value: newInquiriesRes.count ?? 0,
+      step: "Section 7",
+      label: "Contact & Inbox",
+      description: "Edit Secretariat office info and read visitor messages",
+      meta: `${newInquiriesRes.count ?? 0} unread message${(newInquiriesRes.count ?? 0) === 1 ? "" : "s"}`,
       href: "/admin/inquiries",
       icon: Inbox,
       highlight: (newInquiriesRes.count ?? 0) > 0,
@@ -86,104 +118,144 @@ export default async function AdminDashboardPage() {
   ];
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div className="space-y-5 sm:space-y-7">
+      {/* Clean Welcome Header */}
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-crimson-600">
-            Secretariat Control Centre
-          </p>
-          <h1 className="mt-1 font-editorial text-3xl font-bold text-navy-900">
-            Welcome back, {admin.full_name}
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold text-slate-600">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]" />
+            Admin Dashboard
+          </span>
+          <h1 className="mt-2.5 text-xl font-semibold tracking-tight text-[#0D1526] sm:mt-3 sm:text-3xl sm:font-medium">
+            Welcome back, {firstName}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Manage all 6 public homepage sections — About Us stats, Notices,
-            Tournaments, Results, Gallery, and Inquiries.
+          <p className="mt-1 text-[13px] leading-relaxed text-slate-500 sm:text-sm">
+            Tap any section below to update the live BSTTA website.
           </p>
         </div>
+
         <Link
-          href="/admin/notices"
-          className="inline-flex items-center gap-2 rounded-lg bg-crimson-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-crimson-700"
+          href="/"
+          target="_blank"
+          className="hidden w-fit items-center gap-2 rounded-full bg-[#0D1526] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1a2845] sm:inline-flex sm:text-sm"
         >
-          Publish Notice
-          <ArrowRight className="h-4 w-4" />
+          Open Live Website
+          <ArrowUpRight className="h-4 w-4 text-[#38BDF8]" />
         </Link>
       </div>
 
-      {/* Overview Metric Cards */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        {cards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <Link
-              key={card.href}
-              href={card.href}
-              className={`group rounded-2xl border bg-white p-5 shadow-2xs transition hover:border-navy-900/30 hover:shadow-md ${
-                card.highlight ? "border-crimson-600/40" : "border-slate-200"
-              }`}
-            >
-              <div className="flex items-center justify-between">
+      {/* All 7 Editable Website Sections — 2-Col Compact Tap Tiles on Mobile */}
+      <div>
+        <div className="mb-2.5 flex items-center justify-between sm:mb-3">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 sm:text-sm sm:normal-case sm:tracking-normal sm:text-[#0D1526]">
+            Website Sections
+          </h2>
+          <span className="text-[11px] text-slate-400 sm:text-xs">
+            Live on save
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-3 xl:grid-cols-4">
+          {websiteSections.map((card) => {
+            const Icon = card.icon;
+            return (
+              <Link
+                key={card.href}
+                href={card.href}
+                className={`group flex flex-col justify-between rounded-2xl border p-3.5 transition-all active:scale-[0.98] sm:rounded-3xl sm:p-5 sm:hover:-translate-y-0.5 sm:hover:shadow-md ${
+                  card.highlight
+                    ? "border-[#3B82F6]/40 bg-[#0D1526] text-white"
+                    : "border-slate-200/80 bg-white text-[#0D1526]"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <span
+                    className={`flex h-9 w-9 items-center justify-center rounded-xl sm:h-10 sm:w-10 sm:rounded-2xl ${
+                      card.highlight
+                        ? "bg-white/10 text-[#38BDF8]"
+                        : "bg-[#F5F7FA] text-[#3B82F6]"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
+                  </span>
+                  <span
+                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      card.highlight
+                        ? "bg-white/10 text-slate-200"
+                        : "bg-[#F5F7FA] text-slate-500"
+                    }`}
+                  >
+                    {card.step}
+                  </span>
+                </div>
+
+                <div className="mt-3 sm:mt-4">
+                  <h3 className="text-sm font-semibold leading-snug tracking-tight sm:text-base">
+                    {card.label}
+                  </h3>
+                  <p
+                    className={`mt-1 line-clamp-2 text-[11px] leading-relaxed sm:line-clamp-none sm:text-xs ${
+                      card.highlight ? "text-slate-300" : "text-slate-500"
+                    }`}
+                  >
+                    {card.description}
+                  </p>
+                </div>
+
                 <div
-                  className={`rounded-xl p-2 ${
+                  className={`mt-3 flex items-center justify-between border-t pt-2.5 text-[11px] font-semibold sm:mt-4 sm:pt-3 sm:text-xs ${
                     card.highlight
-                      ? "bg-crimson-600 text-white"
-                      : "bg-navy-900/5 text-navy-900"
+                      ? "border-white/10 text-[#38BDF8]"
+                      : "border-slate-100 text-[#0D1526]"
                   }`}
                 >
-                  <Icon className="h-5 w-5" />
+                  <span className="truncate tabular-nums">{card.meta}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>
-                <ArrowRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-navy-900" />
-              </div>
-              <p className="mt-4 font-editorial text-2xl font-bold text-navy-900 tabular-nums">
-                {card.value}
-              </p>
-              <p className="mt-0.5 text-xs font-semibold text-slate-500">
-                {card.label}
-              </p>
-            </Link>
-          );
-        })}
+              </Link>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Inline Site Settings & About Us Stats Form */}
-      <SiteSettingsForm initial={settings} />
-
       {/* Recent Contact Messages */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-          <div>
-            <h2 className="text-base font-bold text-navy-900">
-              Recent Contact Messages
+      <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs sm:rounded-3xl">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3.5 sm:px-6 sm:py-4">
+          <div className="min-w-0">
+            <h2 className="text-sm font-semibold text-[#0D1526] sm:text-base">
+              Recent Messages
             </h2>
-            <p className="text-xs text-slate-500">
-              Latest submissions from Section 6 (Contact Form)
+            <p className="truncate text-[11px] text-slate-500 sm:text-xs">
+              Latest questions from the Contact section
             </p>
           </div>
           <Link
             href="/admin/inquiries"
-            className="inline-flex items-center gap-1 text-xs font-bold text-navy-900 hover:text-crimson-600"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F5F7FA] px-3 py-1.5 text-xs font-semibold text-[#0D1526] transition hover:bg-[#0D1526] hover:text-white"
           >
-            Open Inbox
-            <ArrowRight className="h-3.5 w-3.5" />
+            Inbox
+            <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
         {recentInquiries.length === 0 ? (
-          <p className="px-6 py-10 text-center text-sm text-slate-500">
-            No inquiries received yet.
+          <p className="px-4 py-8 text-center text-xs text-slate-500 sm:px-6 sm:py-10 sm:text-sm">
+            No messages received yet.
           </p>
         ) : (
           <div className="divide-y divide-slate-100">
             {recentInquiries.map((inq) => (
-              <div
+              <Link
                 key={inq.id}
-                className="flex flex-col justify-between gap-2 px-6 py-4 sm:flex-row sm:items-center"
+                href="/admin/inquiries"
+                className="flex flex-col justify-between gap-1.5 px-4 py-3.5 transition active:bg-[#F5F7FA] hover:bg-[#F5F7FA]/60 sm:flex-row sm:items-center sm:px-6 sm:py-4"
               >
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <Badge
                       tone={
                         inq.status === "New"
-                          ? "crimson"
+                          ? "sky"
                           : inq.status === "In Review"
                           ? "amber"
                           : "emerald"
@@ -191,22 +263,21 @@ export default async function AdminDashboardPage() {
                     >
                       {inq.status}
                     </Badge>
-                    <Badge tone="slate">{inq.category}</Badge>
-                    <span className="text-xs font-semibold text-navy-900">
+                    <span className="text-xs font-semibold text-[#0D1526]">
                       {inq.sender_name}
                     </span>
-                    <span className="text-xs text-slate-400">
+                    <span className="hidden text-xs text-slate-400 sm:inline">
                       ({inq.email})
                     </span>
                   </div>
-                  <p className="mt-1 truncate text-sm font-medium text-slate-800">
+                  <p className="mt-1 truncate text-xs text-slate-700 sm:text-sm">
                     {inq.subject}
                   </p>
                 </div>
-                <span className="shrink-0 text-xs text-slate-500 tabular-nums">
+                <span className="shrink-0 text-[11px] text-slate-400 tabular-nums sm:text-xs">
                   {formatIndianDate(inq.created_at, { includeTime: true })}
                 </span>
-              </div>
+              </Link>
             ))}
           </div>
         )}

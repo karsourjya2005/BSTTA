@@ -10,20 +10,48 @@ export interface AdminProfile {
   updated_at: string;
 }
 
+export interface HeroSlide {
+  src: string;
+  title: string;
+  tag: string;
+}
+
+export interface AffiliationItem {
+  short_name: string;
+  subtitle: string;
+}
+
+export interface OfficeBearer {
+  id: string;
+  role_title: string;
+  full_name: string;
+  display_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface SiteSettings {
   id: number;
   association_name: string;
   short_name: string;
+  logo_url: string | null;
   affiliation_text: string;
   hero_badge: string;
   hero_title: string;
   hero_subtitle: string;
   hero_banner_url: string | null;
+  hero_slides: HeroSlide[];
+  instagram_url: string | null;
+  facebook_url: string | null;
+  youtube_url: string | null;
   ticker_enabled: boolean;
   ticker_text: string;
   ticker_link: string | null;
   about_heading: string;
   about_content: string;
+  mission_pillars: string[];
+  affiliations: AffiliationItem[];
   heritage_year: number;
   stat_districts_count: number;
   stat_districts_label: string;

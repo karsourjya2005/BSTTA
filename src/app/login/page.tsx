@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
@@ -15,7 +15,6 @@ import {
 import { signInAdmin } from "@/actions/auth";
 
 function LoginFormContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const reason = searchParams.get("reason");
   const nextPath = searchParams.get("next") || "/admin";
@@ -38,8 +37,8 @@ function LoginFormContent() {
       return;
     }
 
-    router.push(nextPath.startsWith("/admin") ? nextPath : "/admin");
-    router.refresh();
+    const target = nextPath.startsWith("/admin") ? nextPath : "/admin";
+    window.location.assign(target);
   };
 
   return (
@@ -142,6 +141,23 @@ function LoginFormContent() {
                       admin_profiles
                     </code>
                     .
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {reason === "unauthorized" && (
+              <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-white p-3.5 text-xs text-amber-900">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <div>
+                  <p className="font-semibold">Admin Verification Required</p>
+                  <p className="mt-0.5 leading-relaxed text-slate-600">
+                    Your session could not verify an active{" "}
+                    <code className="font-mono text-[#0D1526]">
+                      admin_profiles
+                    </code>{" "}
+                    row. Check the server console for the exact Supabase error
+                    and sign in again.
                   </p>
                 </div>
               </div>

@@ -114,20 +114,28 @@ export default function AdminNoticesPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col justify-between gap-3.5 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-editorial text-3xl font-bold text-navy-900">
-            Notices & Circulars
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold text-slate-600">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]" />
+            Section 3 · Notices
+          </span>
+          <h1 className="mt-2.5 text-xl font-semibold tracking-tight text-[#0D1526] sm:text-3xl sm:font-medium">
+            Official Notices &amp; Circulars
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Publish official Secretariat notices, selection trials, and PDF
-            circulars.
+          <p className="mt-1 text-[13px] leading-relaxed text-slate-500 sm:text-sm">
+            Post a circular or attach a PDF. The newest notice appears first on
+            the website.
           </p>
         </div>
-        <Button variant="crimson" onClick={openNew}>
-          <Plus className="h-4 w-4" />
-          New Notice
+        <Button
+          variant="primary"
+          onClick={openNew}
+          className="w-full sm:w-auto"
+        >
+          <Plus className="h-4 w-4 text-[#38BDF8]" />
+          Add Notice
         </Button>
       </div>
 
@@ -151,13 +159,14 @@ export default function AdminNoticesPage() {
               type="button"
               onClick={() => handlePin(n)}
               title={n.is_pinned ? "Unpin" : "Pin to top"}
-              className={`rounded-lg p-1.5 transition cursor-pointer ${
+              className={`inline-flex min-h-[38px] items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition active:scale-95 md:min-h-0 md:p-1.5 cursor-pointer ${
                 n.is_pinned
-                  ? "bg-gold-100 text-gold-600"
-                  : "text-slate-400 hover:bg-slate-100 hover:text-navy-900"
+                  ? "bg-sky-50 text-[#3B82F6]"
+                  : "bg-[#F5F7FA] text-slate-500 hover:bg-slate-100 hover:text-[#0D1526] md:bg-transparent"
               }`}
             >
-              <Pin className="h-4 w-4" />
+              <Pin className="h-3.5 w-3.5" />
+              <span className="md:hidden">{n.is_pinned ? "Pinned" : "Pin"}</span>
             </button>
           )}
           columns={[
@@ -175,7 +184,7 @@ export default function AdminNoticesPage() {
                         href={n.pdf_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-crimson-600"
+                        className="text-[#3B82F6] hover:text-[#0D1526]"
                         title="Open PDF"
                       >
                         <FileDown className="h-4 w-4" />
@@ -207,7 +216,7 @@ export default function AdminNoticesPage() {
                   <Badge tone={n.is_published ? "emerald" : "slate"}>
                     {n.is_published ? "Published" : "Draft"}
                   </Badge>
-                  {n.is_pinned && <Badge tone="gold">Pinned</Badge>}
+                  {n.is_pinned && <Badge tone="sky">Pinned</Badge>}
                 </div>
               ),
             },
@@ -223,20 +232,20 @@ export default function AdminNoticesPage() {
       >
         <form onSubmit={handleSave} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
-              Title *
+            <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
+              Notice Title *
             </label>
             <input
               required
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-              className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
+              className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
                 Reference No.
               </label>
               <input
@@ -245,12 +254,12 @@ export default function AdminNoticesPage() {
                   setForm((f) => ({ ...f, reference_no: e.target.value }))
                 }
                 placeholder="BSTTA/CIR/2026/050"
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
                 Category *
               </label>
               <select
@@ -261,7 +270,7 @@ export default function AdminNoticesPage() {
                     category: e.target.value as NoticeCategory,
                   }))
                 }
-                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
               >
                 {NOTICE_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -272,7 +281,7 @@ export default function AdminNoticesPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
                 Publish Date *
               </label>
               <input
@@ -282,14 +291,14 @@ export default function AdminNoticesPage() {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, published_date: e.target.value }))
                 }
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm tabular-nums"
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base tabular-nums text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
-              Summary *
+            <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
+              Short Summary *
             </label>
             <textarea
               required
@@ -298,19 +307,19 @@ export default function AdminNoticesPage() {
               onChange={(e) =>
                 setForm((f) => ({ ...f, summary: e.target.value }))
               }
-              className="w-full rounded-lg border border-slate-300 p-3 text-sm"
+              className="w-full rounded-2xl border border-slate-200 bg-white p-3.5 text-base text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+            <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
               Full Notice Text (Optional)
             </label>
             <textarea
               rows={4}
               value={form.body}
               onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
-              className="w-full rounded-lg border border-slate-300 p-3 text-sm"
+              className="w-full rounded-2xl border border-slate-200 bg-white p-3.5 text-base text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
             />
           </div>
 
@@ -323,8 +332,8 @@ export default function AdminNoticesPage() {
             onChange={(url) => setForm((f) => ({ ...f, pdf_url: url }))}
           />
 
-          <div className="flex flex-wrap items-center gap-6 pt-1">
-            <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+          <div className="flex flex-col gap-3 rounded-2xl bg-[#F5F7FA] p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
+            <label className="inline-flex items-center gap-2.5 text-sm font-medium text-[#0D1526] cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.is_pinned}
@@ -335,7 +344,7 @@ export default function AdminNoticesPage() {
               />
               Pin to top of Notice Board
             </label>
-            <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+            <label className="inline-flex items-center gap-2.5 text-sm font-medium text-[#0D1526] cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.is_published}
@@ -348,11 +357,20 @@ export default function AdminNoticesPage() {
             </label>
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-            <Button variant="outline" onClick={() => setModalOpen(false)}>
+          <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
+            <Button
+              variant="outline"
+              onClick={() => setModalOpen(false)}
+              className="w-full sm:w-auto"
+            >
               Cancel
             </Button>
-            <Button type="submit" variant="crimson" loading={saving}>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={saving}
+              className="w-full sm:w-auto"
+            >
               Save Notice
             </Button>
           </div>

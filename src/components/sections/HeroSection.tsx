@@ -2,13 +2,7 @@
 
 import * as React from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
-import type { GalleryPhoto, SiteSettings } from "@/types/database";
-
-interface HeroSlide {
-  src: string;
-  title: string;
-  tag: string;
-}
+import type { GalleryPhoto, HeroSlide, SiteSettings } from "@/types/database";
 
 const DEFAULT_SLIDES: HeroSlide[] = [
   {
@@ -49,30 +43,47 @@ export function HeroSection({
     const seen = new Set<string>();
     const list: HeroSlide[] = [];
 
-    if (
-      settings.hero_banner_url &&
-      settings.hero_banner_url !== "/images/default-banner.jpg"
-    ) {
-      seen.add(settings.hero_banner_url);
-      list.push({
-        src: settings.hero_banner_url,
-        title: settings.association_name,
-        tag: `Est. ${settings.heritage_year}`,
-      });
-    }
-
-    for (const p of photos) {
-      if (p.image_url && !seen.has(p.image_url)) {
-        seen.add(p.image_url);
-        list.push({
-          src: p.image_url,
-          title: p.title.replace(/—/g, "-"),
-          tag: p.album_tag,
-        });
+    // 1. Admin-managed Hero Slides (highest priority)
+    if (Array.isArray(settings.hero_slides) && settings.hero_slides.length > 0) {
+      for (const s of settings.hero_slides) {
+        if (s.src && !seen.has(s.src)) {
+          seen.add(s.src);
+          list.push({
+            src: s.src,
+            title: (s.title || settings.association_name).replace(/—/g, "-"),
+            tag: (s.tag || `Est. ${settings.heritage_year}`).replace(/—/g, "-"),
+          });
+        }
       }
     }
 
-    if (list.length < 2) {
+    // 2. Fallback to hero_banner_url + gallery photos if no custom slides set
+    if (list.length === 0) {
+      if (
+        settings.hero_banner_url &&
+        settings.hero_banner_url !== "/images/default-banner.jpg"
+      ) {
+        seen.add(settings.hero_banner_url);
+        list.push({
+          src: settings.hero_banner_url,
+          title: settings.association_name,
+          tag: `Est. ${settings.heritage_year}`,
+        });
+      }
+
+      for (const p of photos) {
+        if (p.image_url && !seen.has(p.image_url)) {
+          seen.add(p.image_url);
+          list.push({
+            src: p.image_url,
+            title: p.title.replace(/—/g, "-"),
+            tag: p.album_tag,
+          });
+        }
+      }
+    }
+
+    if (list.length === 0) {
       for (const fallback of DEFAULT_SLIDES) {
         if (!seen.has(fallback.src)) {
           seen.add(fallback.src);
@@ -84,6 +95,7 @@ export function HeroSection({
     return list;
   }, [
     photos,
+    settings.hero_slides,
     settings.hero_banner_url,
     settings.association_name,
     settings.heritage_year,
@@ -118,7 +130,9 @@ export function HeroSection({
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-medium text-slate-600 sm:px-4 sm:py-1.5 sm:text-xs">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]" />
-                  Est. {settings.heritage_year} · Affiliated to TTFI &amp; BOA
+                  {settings.hero_badge
+                    ? settings.hero_badge.replace(/—/g, "-")
+                    : `Est. ${settings.heritage_year} · Affiliated to TTFI & BOA`}
                 </span>
 
                 <h1 className="mt-3.5 text-2xl font-semibold tracking-tight text-[#0D1526] leading-[1.15] sm:mt-5 sm:text-4xl sm:font-medium lg:text-5xl lg:leading-[1.1]">
@@ -155,21 +169,27 @@ export function HeroSection({
                 </span>
                 <div className="flex items-center gap-4 font-medium text-slate-600">
                   <a
-                    href="#contact"
+                    href={settings.instagram_url || "#contact"}
+                    target={settings.instagram_url ? "_blank" : undefined}
+                    rel={settings.instagram_url ? "noopener noreferrer" : undefined}
                     className="inline-flex items-center gap-1 transition hover:text-[#0D1526]"
                   >
                     Instagram
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
                   <a
-                    href="#contact"
+                    href={settings.facebook_url || "#contact"}
+                    target={settings.facebook_url ? "_blank" : undefined}
+                    rel={settings.facebook_url ? "noopener noreferrer" : undefined}
                     className="inline-flex items-center gap-1 transition hover:text-[#0D1526]"
                   >
                     Facebook
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
                   <a
-                    href="#contact"
+                    href={settings.youtube_url || "#contact"}
+                    target={settings.youtube_url ? "_blank" : undefined}
+                    rel={settings.youtube_url ? "noopener noreferrer" : undefined}
                     className="inline-flex items-center gap-1 transition hover:text-[#0D1526]"
                   >
                     YouTube

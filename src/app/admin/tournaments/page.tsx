@@ -128,25 +128,30 @@ export default function AdminTournamentsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col justify-between gap-3.5 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-editorial text-3xl font-bold text-navy-900">
-            Upcoming Tournaments
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold text-slate-600">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]" />
+            Section 4 · Tournaments
+          </span>
+          <h1 className="mt-2.5 text-xl font-semibold tracking-tight text-[#0D1526] sm:text-3xl sm:font-medium">
+            Tournaments &amp; Posters
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Manage sanctioned tournaments displayed in the Hero spotlight and
-            Section 3 (Upcoming Tournaments).
+          <p className="mt-1 text-[13px] leading-relaxed text-slate-500 sm:text-sm">
+            Add posters, dates, venues, and brochure PDFs. Completed events move
+            automatically to Results.
           </p>
         </div>
         <Button
-          variant="crimson"
+          variant="primary"
           onClick={() => {
             setForm(createEmptyTournament());
             setModalOpen(true);
           }}
+          className="w-full sm:w-auto"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4 text-[#38BDF8]" />
           Add Tournament
         </Button>
       </div>
@@ -177,7 +182,7 @@ export default function AdminTournamentsPage() {
                       {t.title}
                     </span>
                     {t.is_featured && (
-                      <Star className="h-3.5 w-3.5 fill-gold-500 text-gold-500" />
+                      <Star className="h-3.5 w-3.5 fill-[#3B82F6] text-[#3B82F6]" />
                     )}
                   </div>
                   <p className="text-xs text-slate-500">
@@ -204,10 +209,10 @@ export default function AdminTournamentsPage() {
                 <Badge
                   tone={
                     t.status === "Registration Open"
-                      ? "crimson"
+                      ? "emerald"
                       : t.status === "Completed"
                       ? "slate"
-                      : "gold"
+                      : "sky"
                   }
                 >
                   {t.status}
@@ -225,9 +230,9 @@ export default function AdminTournamentsPage() {
         size="xl"
       >
         <form onSubmit={handleSave} className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
                 Tournament Title *
               </label>
               <input
@@ -236,27 +241,14 @@ export default function AdminTournamentsPage() {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, title: e.target.value }))
                 }
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
               />
             </div>
 
-            <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                Slug (auto-generated if blank)
-              </label>
-              <input
-                value={form.slug}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, slug: e.target.value }))
-                }
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 font-mono text-sm"
-              />
-            </div>
-
-            <div className="grid grid-cols-3 gap-2">
+            <div className="sm:col-span-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                  Season
+                <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
+                  Year
                 </label>
                 <input
                   type="number"
@@ -268,12 +260,12 @@ export default function AdminTournamentsPage() {
                       season_year: Number(e.target.value),
                     }))
                   }
-                  className="h-10 w-full rounded-lg border border-slate-300 px-2.5 text-sm tabular-nums"
+                  className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base tabular-nums text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                  Level
+                <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
+                  Tournament Type
                 </label>
                 <select
                   value={form.level}
@@ -283,7 +275,7 @@ export default function AdminTournamentsPage() {
                       level: e.target.value as TournamentLevel,
                     }))
                   }
-                  className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs"
+                  className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
                 >
                   {TOURNAMENT_LEVELS.map((l) => (
                     <option key={l} value={l}>
@@ -293,7 +285,7 @@ export default function AdminTournamentsPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+                <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
                   Status
                 </label>
                 <select
@@ -304,7 +296,7 @@ export default function AdminTournamentsPage() {
                       status: e.target.value as TournamentStatus,
                     }))
                   }
-                  className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs"
+                  className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
                 >
                   {TOURNAMENT_STATUSES.map((s) => (
                     <option key={s} value={s}>
@@ -316,7 +308,7 @@ export default function AdminTournamentsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
                 Start Date *
               </label>
               <input
@@ -326,12 +318,12 @@ export default function AdminTournamentsPage() {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, start_date: e.target.value }))
                 }
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm tabular-nums"
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base tabular-nums text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
                 End Date *
               </label>
               <input
@@ -341,12 +333,12 @@ export default function AdminTournamentsPage() {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, end_date: e.target.value }))
                 }
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm tabular-nums"
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base tabular-nums text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
                 Entry Deadline
               </label>
               <input
@@ -355,12 +347,12 @@ export default function AdminTournamentsPage() {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, entry_deadline: e.target.value }))
                 }
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm tabular-nums"
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base tabular-nums text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
                 Host District *
               </label>
               <input
@@ -369,12 +361,12 @@ export default function AdminTournamentsPage() {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, host_district: e.target.value }))
                 }
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
                 Venue *
               </label>
               <input
@@ -383,12 +375,12 @@ export default function AdminTournamentsPage() {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, venue: e.target.value }))
                 }
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
                 City *
               </label>
               <input
@@ -397,16 +389,16 @@ export default function AdminTournamentsPage() {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, city: e.target.value }))
                 }
-                className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
+                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+            <label className="mb-2 block text-xs font-semibold text-[#0D1526]">
               Categories Included
             </label>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {AGE_CATEGORIES.map((cat) => {
                 const selected = form.categories.includes(cat);
                 return (
@@ -414,10 +406,10 @@ export default function AdminTournamentsPage() {
                     key={cat}
                     type="button"
                     onClick={() => toggleCategory(cat)}
-                    className={`rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
+                    className={`min-h-[34px] rounded-full px-3.5 py-1 text-xs font-semibold transition active:scale-95 cursor-pointer ${
                       selected
-                        ? "bg-navy-900 text-white"
-                        : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                        ? "bg-[#0D1526] text-white"
+                        : "border border-slate-200 bg-[#F5F7FA] text-slate-600 hover:bg-slate-200/70"
                     }`}
                   >
                     {cat}
@@ -428,17 +420,17 @@ export default function AdminTournamentsPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
-              Description *
+            <label className="mb-1.5 block text-xs font-semibold text-[#0D1526]">
+              Full Tournament Details *
             </label>
             <textarea
               required
-              rows={3}
+              rows={4}
               value={form.description}
               onChange={(e) =>
                 setForm((f) => ({ ...f, description: e.target.value }))
               }
-              className="w-full rounded-lg border border-slate-300 p-3 text-sm"
+              className="w-full rounded-2xl border border-slate-200 bg-white p-3.5 text-base text-[#0D1526] focus:border-[#3B82F6] focus:outline-none sm:text-sm"
             />
           </div>
 
@@ -462,7 +454,7 @@ export default function AdminTournamentsPage() {
             }
           />
 
-          <label className="inline-flex items-center gap-2 text-sm font-semibold text-navy-900">
+          <label className="flex items-center gap-2.5 rounded-2xl bg-[#F5F7FA] p-3.5 text-sm font-medium text-[#0D1526] cursor-pointer">
             <input
               type="checkbox"
               checked={form.is_featured}
@@ -471,14 +463,23 @@ export default function AdminTournamentsPage() {
               }
               className="h-4 w-4 rounded"
             />
-            Feature in the Homepage Hero spotlight
+            Highlight this tournament as featured
           </label>
 
-          <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-            <Button variant="outline" onClick={() => setModalOpen(false)}>
+          <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
+            <Button
+              variant="outline"
+              onClick={() => setModalOpen(false)}
+              className="w-full sm:w-auto"
+            >
               Cancel
             </Button>
-            <Button type="submit" variant="crimson" loading={saving}>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={saving}
+              className="w-full sm:w-auto"
+            >
               Save Tournament
             </Button>
           </div>

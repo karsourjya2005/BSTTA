@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   Target,
 } from "lucide-react";
-import type { SiteSettings } from "@/types/database";
+import type { OfficeBearer, SiteSettings } from "@/types/database";
 
 const OFFICIAL_WHO_WE_ARE =
   "The Bengal State Table Tennis Association (BSTTA) is the recognised state body responsible for the promotion, development and governance of table tennis throughout Bengal. Founded in 2020, the Association brings together district associations, clubs, academies, coaches, officials and players under one transparent and accountable framework.";
@@ -17,20 +17,43 @@ const OFFICIAL_WHO_WE_ARE =
 const OFFICIAL_MISSION =
   "To make table tennis accessible to every district of Bengal, to identify and nurture talent from the grassroots, and to provide a fair, well-organised and professionally managed competitive structure that enables Bengal players to excel at national and international level.";
 
-const MISSION_PILLARS = [
+const DEFAULT_MISSION_PILLARS = [
   "District Access",
   "Grassroots Talent",
   "Fair Competition",
 ];
 
-const OFFICE_BEARERS = [
-  { role: "President", name: "Sri Swapan Banerjee" },
-  { role: "Hony. Secretary", name: "Smt. Sharmi Sengupta" },
-  { role: "Hony. Jt. Gen. Secy", name: "Smt. Mantu Ghosh" },
-  { role: "Hony. Jt. Secy (Ch. II)", name: "Sri Rajat Das" },
+const DEFAULT_AFFILIATIONS = [
+  { short_name: "TTFI", subtitle: "National Affiliate" },
+  { short_name: "BOA", subtitle: "State Olympic Body" },
 ];
 
-export function AboutSection({ settings }: { settings: SiteSettings }) {
+const DEFAULT_OFFICE_BEARERS = [
+  { id: "ob-1", role_title: "President", full_name: "Sri Swapan Banerjee" },
+  {
+    id: "ob-2",
+    role_title: "Hony. Secretary",
+    full_name: "Smt. Sharmi Sengupta",
+  },
+  {
+    id: "ob-3",
+    role_title: "Hony. Jt. Gen. Secy",
+    full_name: "Smt. Mantu Ghosh",
+  },
+  {
+    id: "ob-4",
+    role_title: "Hony. Jt. Secy (Ch. II)",
+    full_name: "Sri Rajat Das",
+  },
+];
+
+export function AboutSection({
+  settings,
+  officeBearers = [],
+}: {
+  settings: SiteSettings;
+  officeBearers?: OfficeBearer[];
+}) {
   const rawParagraphs = settings.about_content
     .replace(/—/g, ",")
     .split(/\n{2,}/)
@@ -39,6 +62,18 @@ export function AboutSection({ settings }: { settings: SiteSettings }) {
 
   const whoWeAreText = rawParagraphs[0] || OFFICIAL_WHO_WE_ARE;
   const missionText = rawParagraphs[1] || OFFICIAL_MISSION;
+  const missionPillars =
+    Array.isArray(settings.mission_pillars) && settings.mission_pillars.length > 0
+      ? settings.mission_pillars
+      : DEFAULT_MISSION_PILLARS;
+  const affiliations =
+    Array.isArray(settings.affiliations) && settings.affiliations.length > 0
+      ? settings.affiliations
+      : DEFAULT_AFFILIATIONS;
+  const officers =
+    officeBearers.length > 0
+      ? officeBearers
+      : DEFAULT_OFFICE_BEARERS;
 
   return (
     <section
@@ -54,7 +89,9 @@ export function AboutSection({ settings }: { settings: SiteSettings }) {
               About BSTTA
             </span>
             <h2 className="mt-2.5 text-2xl font-medium tracking-tight text-[#0D1526] sm:mt-3.5 sm:text-3xl lg:text-4xl">
-              Official State Governing Body
+              {settings.about_heading && settings.about_heading !== "About BSTTA"
+                ? settings.about_heading.replace(/—/g, "-")
+                : "Official State Governing Body"}
             </h2>
           </div>
 
@@ -93,7 +130,7 @@ export function AboutSection({ settings }: { settings: SiteSettings }) {
           <div className="flex w-[64vw] min-w-[235px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 sm:w-[46vw] sm:rounded-3xl sm:p-7 lg:col-span-5 lg:w-auto lg:p-8">
             <div className="flex items-center gap-2.5">
               <img
-                src="/images/bstta-logo.png"
+                src={settings.logo_url || "/images/bstta-logo.png"}
                 alt="BSTTA Official Emblem"
                 className="h-8 w-8 shrink-0 rounded-full object-contain sm:h-10 sm:w-10"
               />
@@ -108,16 +145,16 @@ export function AboutSection({ settings }: { settings: SiteSettings }) {
             </div>
 
             <div className="mt-3.5 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3">
-              {OFFICE_BEARERS.map((officer) => (
+              {officers.map((officer) => (
                 <div
-                  key={officer.role}
+                  key={officer.id}
                   className="rounded-xl bg-[#F5F7FA] p-2.5 sm:rounded-2xl sm:p-3.5"
                 >
                   <p className="truncate text-[10px] font-medium text-slate-500 sm:text-[11px]">
-                    {officer.role}
+                    {officer.role_title}
                   </p>
                   <p className="mt-0.5 text-xs font-semibold leading-snug text-[#0D1526] sm:mt-1 sm:text-sm">
-                    {officer.name}
+                    {officer.full_name}
                   </p>
                 </div>
               ))}
@@ -142,7 +179,7 @@ export function AboutSection({ settings }: { settings: SiteSettings }) {
             </div>
 
             <div className="mt-4 hidden flex-wrap gap-2 border-t border-white/10 pt-4 sm:flex">
-              {MISSION_PILLARS.map((pillar) => (
+              {missionPillars.map((pillar) => (
                 <span
                   key={pillar}
                   className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white"
@@ -157,25 +194,24 @@ export function AboutSection({ settings }: { settings: SiteSettings }) {
           {/* Module 4: Affiliations & Registered Office */}
           <div className="flex w-[64vw] min-w-[235px] shrink-0 snap-start flex-col justify-between gap-2.5 rounded-2xl bg-[#F5F7FA] p-4 sm:w-[46vw] sm:gap-4 sm:rounded-3xl sm:p-7 lg:col-span-5 lg:w-auto lg:p-8">
             <div className="grid grid-cols-2 gap-2 sm:gap-3">
-              <div className="rounded-xl bg-white p-3 sm:rounded-2xl sm:p-4">
-                <Landmark className="h-4 w-4 text-[#3B82F6]" />
-                <p className="mt-2 text-xs font-semibold text-[#0D1526]">
-                  TTFI
-                </p>
-                <p className="mt-0.5 text-[10px] leading-snug text-slate-500 sm:text-[11px]">
-                  National Affiliate
-                </p>
-              </div>
-
-              <div className="rounded-xl bg-white p-3 sm:rounded-2xl sm:p-4">
-                <Building2 className="h-4 w-4 text-[#3B82F6]" />
-                <p className="mt-2 text-xs font-semibold text-[#0D1526]">
-                  BOA
-                </p>
-                <p className="mt-0.5 text-[10px] leading-snug text-slate-500 sm:text-[11px]">
-                  State Olympic Body
-                </p>
-              </div>
+              {affiliations.slice(0, 4).map((aff, idx) => (
+                <div
+                  key={`${aff.short_name}-${idx}`}
+                  className="rounded-xl bg-white p-3 sm:rounded-2xl sm:p-4"
+                >
+                  {idx % 2 === 0 ? (
+                    <Landmark className="h-4 w-4 text-[#3B82F6]" />
+                  ) : (
+                    <Building2 className="h-4 w-4 text-[#3B82F6]" />
+                  )}
+                  <p className="mt-2 text-xs font-semibold text-[#0D1526]">
+                    {aff.short_name}
+                  </p>
+                  <p className="mt-0.5 text-[10px] leading-snug text-slate-500 sm:text-[11px]">
+                    {aff.subtitle}
+                  </p>
+                </div>
+              ))}
             </div>
 
             <div className="rounded-xl bg-white p-3 sm:rounded-2xl sm:p-4">
