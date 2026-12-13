@@ -270,6 +270,9 @@ create table if not exists public.inquiries (
   message text not null,
   status text not null default 'New' check (status in ('New', 'In Review', 'Resolved', 'Archived')),
   admin_notes text,
+  consent_accepted boolean not null default false,
+  consent_timestamp timestamptz,
+  policy_version text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

@@ -25,12 +25,21 @@ export function ContactSection({ settings }: { settings: SiteSettings }) {
     phone: "",
     message: "",
   });
+  const [consentAccepted, setConsentAccepted] = React.useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
     setSuccessMsg(null);
     setErrorMsg(null);
+
+    if (!consentAccepted) {
+      setErrorMsg(
+        "Please agree to the Terms & Conditions and Privacy Policy before sending your message."
+      );
+      return;
+    }
+
+    setSubmitting(true);
 
     const res = await submitPublicInquiry({
       sender_name: form.sender_name,
@@ -38,6 +47,7 @@ export function ContactSection({ settings }: { settings: SiteSettings }) {
       phone: form.phone,
       message: form.message,
       category: "General",
+      consent_accepted: consentAccepted,
     });
 
     setSubmitting(false);
@@ -57,6 +67,7 @@ export function ContactSection({ settings }: { settings: SiteSettings }) {
       phone: "",
       message: "",
     });
+    setConsentAccepted(false);
   };
 
   return (
@@ -255,11 +266,55 @@ export function ContactSection({ settings }: { settings: SiteSettings }) {
                 />
               </div>
 
+              {/* Mandatory Legal & DPDP Consent Checkbox */}
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5 sm:p-4">
+                <label
+                  htmlFor="bstta_legal_consent"
+                  className="flex items-start gap-3 text-xs leading-relaxed text-[#0D1526] sm:text-sm cursor-pointer"
+                >
+                  <input
+                    id="bstta_legal_consent"
+                    type="checkbox"
+                    checked={consentAccepted}
+                    onChange={(e) => {
+                      setConsentAccepted(e.target.checked);
+                      if (e.target.checked) setErrorMsg(null);
+                    }}
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-[#0D1526] accent-[#0D1526] focus:ring-2 focus:ring-[#3B82F6] cursor-pointer"
+                  />
+                  <span>
+                    I agree to the{" "}
+                    <a
+                      href="/terms"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-[#0D1526] underline decoration-[#3B82F6] underline-offset-2 transition hover:text-[#3B82F6]"
+                    >
+                      Terms &amp; Conditions
+                    </a>{" "}
+                    and{" "}
+                    <a
+                      href="/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-[#0D1526] underline decoration-[#3B82F6] underline-offset-2 transition hover:text-[#3B82F6]"
+                    >
+                      Privacy Policy
+                    </a>
+                  </span>
+                </label>
+                <p className="mt-2 pl-7 text-[11px] leading-relaxed text-slate-500 sm:text-xs">
+                  Your name, email, phone, and message are collected solely to
+                  respond to your inquiry and handled under our Privacy Policy.
+                </p>
+              </div>
+
               <div className="pt-1">
                 <button
                   type="submit"
-                  disabled={submitting}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0D1526] px-6 py-3 text-xs font-medium text-white transition hover:bg-[#1a2845] disabled:opacity-60 cursor-pointer sm:w-auto sm:text-sm"
+                  disabled={submitting || !consentAccepted}
+                  aria-disabled={submitting || !consentAccepted}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0D1526] px-6 py-3 text-xs font-medium text-white transition hover:bg-[#1a2845] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 cursor-pointer sm:w-auto sm:text-sm"
                 >
                   {submitting ? (
                     <>
@@ -269,7 +324,11 @@ export function ContactSection({ settings }: { settings: SiteSettings }) {
                   ) : (
                     <>
                       Send Message
-                      <ArrowUpRight className="h-4 w-4 text-[#38BDF8]" />
+                      <ArrowUpRight
+                        className={`h-4 w-4 ${
+                          consentAccepted ? "text-[#38BDF8]" : "text-slate-400"
+                        }`}
+                      />
                     </>
                   )}
                 </button>

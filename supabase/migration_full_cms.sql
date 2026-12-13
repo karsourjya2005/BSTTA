@@ -56,6 +56,12 @@ alter table public.results
 
 create index if not exists idx_results_tournament_id on public.results (tournament_id);
 
+-- Ensure inquiries table has DPDP legal consent audit columns
+alter table public.inquiries
+  add column if not exists consent_accepted boolean not null default false,
+  add column if not exists consent_timestamp timestamptz,
+  add column if not exists policy_version text;
+
 -- 2. Create Office Bearers table for editable About Us -> Office Bearers registry
 create table if not exists public.office_bearers (
   id uuid primary key default gen_random_uuid(),

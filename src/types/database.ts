@@ -218,6 +218,9 @@ export interface Inquiry {
   message: string;
   status: InquiryStatus;
   admin_notes: string | null;
+  consent_accepted?: boolean;
+  consent_timestamp?: string | null;
+  policy_version?: string | null;
   created_at: string;
   updated_at: string;
 }

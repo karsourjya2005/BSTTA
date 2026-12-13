@@ -10,6 +10,8 @@ import {
   type InquiryStatus,
 } from "@/types/database";
 
+const CURRENT_POLICY_VERSION = "v1.0-2026-12";
+
 const publicInquirySchema = z.object({
   sender_name: z.string().trim().min(2, "Please enter your full name."),
   email: z.string().trim().email("Please enter a valid email address."),
@@ -27,13 +29,36 @@ const publicInquirySchema = z.object({
     .trim()
     .min(10, "Please enter a message of at least 10 characters.")
     .max(3000),
+  consent_accepted: z.boolean().refine((val) => val === true, {
+    message:
+      "You must agree to the Terms & Conditions and Privacy Policy before submitting.",
+  }),
 });
 
 export type PublicInquiryInput = z.input<typeof publicInquirySchema>;
 
+function isMissingColumnError(message?: string | null): boolean {
+  if (!message) return false;
+  const lower = message.toLowerCase();
+  return (
+    lower.includes("column") ||
+    lower.includes("schema cache") ||
+    lower.includes("consent_") ||
+    lower.includes("policy_version")
+  );
+}
+
 export async function submitPublicInquiry(
   input: PublicInquiryInput
 ): Promise<ActionResult> {
+  if (input.consent_accepted !== true) {
+    return {
+      success: false,
+      error:
+        "You must agree to the Terms & Conditions and Privacy Policy before submitting.",
+    };
+  }
+
   const parsed = publicInquirySchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -51,19 +76,14 @@ export async function submitPublicInquiry(
     };
   }
 
+  const consentTimestamp = new Date().toISOString();
+
   const subjectLine =
     parsed.data.subject && parsed.data.subject.length >= 3
       ? parsed.data.subject
       : `Website Inquiry from ${parsed.data.sender_name}`;
 
-  const contactPayload = {
-    name: parsed.data.sender_name,
-    email: parsed.data.email,
-    phone: parsed.data.phone || null,
-    message: parsed.data.message,
-  };
-
-  const legacyPayload = {
+  const baseInquiryPayload = {
     sender_name: parsed.data.sender_name,
     email: parsed.data.email,
     phone: parsed.data.phone || null,
@@ -74,26 +94,31 @@ export async function submitPublicInquiry(
     status: "New",
   };
 
-  // Attempt contact_inquiries first; fall back seamlessly to inquiries table used by /admin/inquiries
-  const primaryAttempt = await supabase
-    .from("contact_inquiries")
-    .insert(contactPayload);
+  const fullInquiryPayload = {
+    ...baseInquiryPayload,
+    consent_accepted: true,
+    consent_timestamp: consentTimestamp,
+    policy_version: CURRENT_POLICY_VERSION,
+  };
 
-  if (primaryAttempt.error) {
-    const fallbackAttempt = await supabase
+  // Primary insert into public.inquiries with DPDP consent metadata
+  let insertResult = await supabase
+    .from("inquiries")
+    .insert(fullInquiryPayload);
+
+  // Gracefully retry without consent columns if the DB migration has not been applied yet
+  if (insertResult.error && isMissingColumnError(insertResult.error.message)) {
+    insertResult = await supabase
       .from("inquiries")
-      .insert(legacyPayload);
+      .insert(baseInquiryPayload);
+  }
 
-    if (fallbackAttempt.error) {
-      return {
-        success: false,
-        error:
-          "Could not submit your message right now. Please try again shortly.",
-      };
-    }
-  } else {
-    // Also mirror into inquiries if present so /admin/inquiries stays up to date
-    await supabase.from("inquiries").insert(legacyPayload);
+  if (insertResult.error) {
+    return {
+      success: false,
+      error:
+        "Could not submit your message right now. Please try again shortly.",
+    };
   }
 
   revalidatePath("/admin");
